@@ -14,6 +14,8 @@
 ---
 <!-- LIANGSHUYUAN:BADGE:END -->
 
+简体中文 | [English](README.en.md)
+
 # skill-futures-session-split
 
 量枢院（QuantSkills）本期任务的交付 skill：**期货时段拆分研究**——把同一信号的收益拆成夜盘 / 日盘 / 闭市跳空三段，比较全天持有、仅日盘、隔夜过滤三种持仓窗口，并检验成本、交易日归属与样本外稳定性。
@@ -109,3 +111,14 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 - 本仓库**不含**分钟行情原始缓存（`outputs/raw/*.parquet`，约 10MB，且属平台授权数据不宜二次分发）；用 `scripts/fetch_real.py` 可从平台 MCP 完整重建。
 - 报告 §4.5 专门交代了统计显著性与检验能力：样本 A 的 83 天只能分辨约 18bp/日 的差异，**B0 +8.93%（t=0.55）与 B2 +0.07%（t=0.03）都与 0 无法区分**（bootstrap 区间均跨零）；441 天上统计显著的是「含日盘暴露的四条规则亏钱」（t −2.66 ~ −4.06）。
 - 平台一键运行不满足（issue #24 / PR #25）；期货模拟赛未连接账户，等价回放范围见报告 §9。
+
+## 风险边界、社区声明与开源协议
+
+- **数据来源**：Real Chinese futures minute bars across 12 varieties (441 trading days) configured via `config/varieties.yaml` with audit artifacts in `outputs/`.
+- **核心假设**：Session open/close boundaries follow official Chinese futures exchange night/day calendars and uniform slippage/commission rules apply across holding modes.
+- **关键参数**：Variety universe (`config/varieties.yaml`), study schedule (`config/study.yaml`), frozen signal rules, and equalized transaction-cost parameters.
+- **适用限制**：Minute-bar aggregation cannot replicate exact auction fill slippage at session open/close; findings are specific to the 12-variety sample and frozen signal.
+- **风险边界**：Overnight futures positions carry unhedged gap and margin-call risk; empirical findings (all five tested rules negative net of cost in v3) are for research study only.
+- **非投资建议声明**：本仓库内容仅用于量化研究与教育学习，**不构成任何投资建议**、交易要约或收益承诺；历史回测与样本研究不代表未来表现。
+- **社区项目状态**：本项目由量枢院（PandaAI 生态下的 AI 量化研究共创社区，非 QuantSkills 下属机构）成员 **林木茂盛🌳** 共创贡献，属于 QuantSkills 社区项目（Community Project），未宣称获得 QuantSkills 官方认证或背书。
+- **开源协议**：本项目采用 [GNU GPL-3.0-only](LICENSE) 开源协议。

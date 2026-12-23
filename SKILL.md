@@ -1,35 +1,44 @@
 ---
-name: futures-session-split
-description: Use when an agent needs to split futures returns into night session, day
-  session and close-to-open gap, then compare full-day hold / day-only / overnight-filtered
-  holding under one frozen signal — with round-turn cost, trading-date attribution and
-  out-of-sample stability checked explicitly.
+name: skill-lsy-q23-futures-session-split
+description: Decompose futures strategy returns into night session, day session, and close-to-open gap across 12 varieties and compare full-day, day-only, and overnight-filtered holding under unified costs. Use when auditing futures session return attribution.
 quantSkills:
+  schema_version: "2.0.0"
+  organization: quantskills
+  organization_url: https://github.com/quantskills
+  repository: skill-lsy-q23-futures-session-split
+  repository_url: https://github.com/quantskills/skill-lsy-q23-futures-session-split
   project_type: skill
-  category: futures
+  license: GPL-3.0-only
+  maintainer: LiangShuYuan / 林木茂盛🌳
+  catalog:
+    category: "03"
+    subcategory: 03.futures-commodity
+  workflow:
+    primary_stage: evaluation
+    workflow_stages:
+    - feature-engineering
+    - backtesting
+    - evaluation
   tags:
   - futures
   - night-session
   - overnight-gap
-  - trading-date-attribution
-  - holding-window
-  - cost-sensitivity
-  - out-of-sample-stability
-  - bootstrap-ci
-  - rank-flip-check
-  - pandadata
+  - return-decomposition
+  - cost-audit
+  requires: []
+  summary_zh: 将期货信号收益拆解为夜盘、日盘与闭市跳空三段，在统一成本口径下对比不同持仓窗口与样本外稳定性。
+  summary_en: Decomposes futures returns into night session, day session, and close-to-open gap to compare holding windows under unified costs.
+  status: active
+  validation_level: listed
+  maintainer_type: community
   platforms:
+  - cursor
   - claude-code
   - codex
+  - hermes
   - openclaw
-  - cursor
-  status: 已交付 v3（12 品种 / 22 个月真实数据全量重跑；v3 修正成本记账：B0 扣自身往返成本、B2/B3 成本改记在交易日；平台内一键运行受宿主故障限制，见报告第 7 节）
-  validation_level: real-data-verified
-  maintainer_type: community
-  summary_zh: 期货时段拆分：把同一信号的收益拆成夜盘 / 日盘 / 闭市跳空三段，对比全天持有、仅日盘、跳空门控隔夜三种持仓窗口，检验成本敏感性、交易日归属正确性与样本外稳定性，并给出排名翻转检查。12 品种 / 22 个月真实分钟线（399,672 行）实测（等成本口径，v3）：五条规则全样本全部为负——全天持有 -11.42%、仅日盘 -22.70%（t=-3.99）、跳空门控 -18.02%、夜盘动量 -21.38%、跳空过滤日盘 -20.98%（t=-4.06）；唯一统计显著的结构是「日盘暴露亏钱」。样本 A（83 天）全天持有 +8.93%/年、t=0.55 与 0 无法区分，「夜盘赚钱」是 LC/AG/AU/IF 的品种 β（占 92.8%），不是时段 α。夜盘交易日归属直接采用平台 trading_date 字段。v3 修正了 v2 的两处成本记账错误（B0 未扣自身往返成本、B2/B3 成本记在空仓日），见 docs/成本口径修正.md。
-  summary_en: Splits futures returns into night session, day session and the close-to-open gap, then compares full-day, day-only and gap-gated overnight holding under one frozen signal, with cost sensitivity, trading-date attribution and out-of-sample stability, plus a rank-flip check. Uses PandaData minute bars; night sessions inherit the platform's own trading_date.
-  license: MIT
-  repository: https://github.com/lxj808624/trading-ip
+  interface:
+    mode: natural-language
 ---
 
 ```json qsh-form
@@ -206,3 +215,14 @@ python scripts/run_study.py --slippage 1 --tau 0.01
 ```
 
 真实取数需在 QuantStudio 平台内完成 PandaData 授权（OAuth），本机直接用 `panda_data` 账号登录会被服务端拒绝（错误码 200006）。
+
+## 风险边界、社区声明与开源协议
+
+- **数据来源**：Real Chinese futures minute bars across 12 varieties (441 trading days) configured via `config/varieties.yaml` with audit artifacts in `outputs/`.
+- **核心假设**：Session open/close boundaries follow official Chinese futures exchange night/day calendars and uniform slippage/commission rules apply across holding modes.
+- **关键参数**：Variety universe (`config/varieties.yaml`), study schedule (`config/study.yaml`), frozen signal rules, and equalized transaction-cost parameters.
+- **适用限制**：Minute-bar aggregation cannot replicate exact auction fill slippage at session open/close; findings are specific to the 12-variety sample and frozen signal.
+- **风险边界**：Overnight futures positions carry unhedged gap and margin-call risk; empirical findings (all five tested rules negative net of cost in v3) are for research study only.
+- **非投资建议声明**：本仓库内容仅用于量化研究与教育学习，**不构成任何投资建议**、交易要约或收益承诺；历史回测与样本研究不代表未来表现。
+- **社区项目状态**：本项目由量枢院（PandaAI 生态下的 AI 量化研究共创社区，非 QuantSkills 下属机构）成员 **林木茂盛🌳** 共创贡献，属于 QuantSkills 社区项目（Community Project），未宣称获得 QuantSkills 官方认证或背书。
+- **开源协议**：本项目采用 [GNU GPL-3.0-only](LICENSE) 开源协议。
